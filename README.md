@@ -6,7 +6,7 @@
 
 An original spot-the-difference game built for the [make.fun “best spot the difference game” competition](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400). It plays offline in a desktop browser from static files — no build step, no network requests, no libraries, no image or audio files. Every scene is painted procedurally on canvas and every sound is synthesised with WebAudio.
 
-![Twin Lanterns — the Dawn Market mid-hunt: four differences ringed in both pictures, three still to find](screenshots/1-cover.jpg)
+![Twin Lanterns — the Clockwork Observatory mid-hunt: seven differences ringed in both pictures, six still to find](screenshots/1-cover.jpg)
 
 ## The game
 
@@ -14,13 +14,13 @@ Somewhere between dusk and dawn, the market learned to mirror itself. Every plac
 
 You are the keeper of the twin lanterns, and your job is to catch every quiet change before the light runs out.
 
-- **Six mirrored places, 57 differences.** Dawn Market (7, Gentle), Harbor Morning (8, Steady), The Greenhouse (9, Tricky), Night Station (10, Sharp), Snow Village (11, Keen) and the Clockwork Observatory (12, Expert) — the set strip shows each set's difficulty as it unlocks. Sets unlock in order and grow denser and subtler: recoloured objects, missing counts, changed numbers and clock hands, flipped moons, a telescope tilted a few degrees, an owl that opens its eyes. Every scene is layered — distant rooftops and mountains behind, textured walls and festoon lights in the middle, shoppers, sailors and waiting passengers in the foreground — so there is always somewhere for a change to hide.
-- **Click either picture.** A find rings the difference in *both* twins with a numbered gold marker, a sparkle burst and a chime that climbs a pentatonic ladder as your streak grows. The centre column always shows how many differences are still to find, with one pip per secret.
+- **Six mirrored places, 63 differences.** Dawn Market (8, Gentle), Harbor Morning (9, Steady), The Greenhouse (10, Tricky), Night Station (11, Sharp), Snow Village (12, Keen) and the Clockwork Observatory (13, Expert) — the set strip shows each set's difficulty as it unlocks. Sets unlock in order and grow denser and subtler: recoloured objects, missing counts, changed numbers and clock hands, flipped moons, a repriced market tag, a silhouette that gains a hat, a telescope tilted a few degrees, an owl that opens its eyes, a comet that simply is not there. Every scene is layered in three planes — distant rooftops, headlands and dome ribs behind; textured walls, festoon lights and market stalls in the middle; shoppers, sailors, waiting passengers, dogs, pigeons and cropped foreground props (fern fronds, a luggage trolley, turning gears) in front — so there is always somewhere for a change to hide.
+- **Click either picture.** A find rings the difference in *both* twins with a numbered gold marker, a sparkle burst and a chime that climbs a pentatonic ladder as your streak grows. Chaining finds inside six seconds pays a quick-combo bonus on top of the streak multiplier, which the top bar always prices for you. The centre column always shows how many differences are still to find — big counter, progress bar, and one pip per secret.
 - **Wrong clicks hurt.** They crack the glass, cost 5 seconds and break your streak. Clicking an already-ringed difference is free.
 - **The timer is always in frame.** A full-width bar drains from teal to amber to pulsing red, with a heartbeat tick under 30 seconds. Finishing early converts leftover time into score.
 - **Hints behave.** Three per set, 150 points each. A hint pulses a glowing neighbourhood in both pictures — it narrows the search, it never points at the exact object.
 - **A real magnifier.** Toggle the lens (L, or hold Shift) and a ×2 brass-rimmed lens follows your mouse over either picture, markers and all.
-- **Stars, grades, a campaign.** Each set awards 1–3 stars and a grade (C to S) from mistakes, hints and pace. Clear all six for the campaign screen and a total out of 18 stars. Run out of time and the missed differences are revealed in dashed red before you retry.
+- **Stars, grades, a campaign.** Each set awards 1–3 stars and a grade (C to S) from mistakes, hints and pace, plus end-of-set bonuses for leftover time, a clean set with no wrong clicks (+250) and finishing without hints (+150). Clear all six for the campaign screen and a total out of 18 stars. Run out of time and the missed differences are revealed in dashed red before you retry.
 - **Sound with a room tone.** Find chimes, a wrong-click thud, hint shimmer, win arpeggio, and a soft two-note pad underneath everything. M mutes.
 
 ## How to play
@@ -58,7 +58,7 @@ This copies `game/` and `screenshots/` into `out/` and writes `out/dossier.json`
 
 ```
 game/index.html      the page: one canvas, one module script
-game/src/data.js     the six scenes and all 57 planted differences
+game/src/data.js     the six scenes and all 63 planted differences
 game/src/world.js    rules and state: marking, streaks, hints, timer, stars
 game/src/render.js   the scene painter: each place painted twice, twin altered
 game/src/hud.js      frame: top bar, panel markers, centre counter, set strip, lens

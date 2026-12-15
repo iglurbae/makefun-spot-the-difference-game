@@ -319,6 +319,79 @@ function stars(c, seed, n, ymax = 300, colour = '#ffffff') {
   c.globalAlpha = 1;
 }
 
+// ---- foreground dressing shared by several scenes -------------------------
+// Cropped, near-silhouette props along the frame edges: they sit in
+// front of the picture plane, so every scene reads in three layers
+// (far backdrop, the hunted middle, a foreground you look past).
+// Identical in both twins and kept to the corners, clear of every
+// planted difference.
+
+function vignette(c, colour = 'rgba(16,10,28,0.34)') {
+  const g = c.createRadialGradient(280, 225, 240, 280, 235, 430);
+  g.addColorStop(0, 'rgba(0,0,0,0)');
+  g.addColorStop(1, colour);
+  c.fillStyle = g;
+  c.fillRect(0, 0, PANEL_W, PANEL_H);
+}
+
+function pigeon(c, x, y, s = 1, flip = 1) {
+  ell(c, x, y, 13 * s, 8.5 * s, '#8b93a7');
+  ell(c, x - 2 * s * flip, y - 2 * s, 8 * s, 5 * s, '#a7b0c2');
+  circ(c, x + 12 * s * flip, y - 8 * s, 6 * s, '#5f7d8c');
+  poly(c, [[x + 17 * s * flip, y - 8 * s], [x + 24 * s * flip, y - 5.5 * s], [x + 17 * s * flip, y - 4 * s]], '#e8843c');
+  circ(c, x + 13.5 * s * flip, y - 9.5 * s, 1.6 * s, '#14101f');
+  poly(c, [[x - 12 * s * flip, y - 2 * s], [x - 26 * s * flip, y + 3 * s], [x - 11 * s * flip, y + 5 * s]], '#6d7688');
+  line(c, x - 3 * s, y + 8 * s, x - 3 * s, y + 13 * s, '#d62839', 2 * s);
+  line(c, x + 4 * s, y + 8 * s, x + 4 * s, y + 13 * s, '#d62839', 2 * s);
+}
+
+function dog(c, x, y, s = 1, colour = '#b07a42') {
+  ell(c, x, y - 16 * s, 22 * s, 12 * s, colour); // body
+  circ(c, x + 22 * s, y - 26 * s, 11 * s, colour); // head
+  ell(c, x + 31 * s, y - 21 * s, 8 * s, 5.5 * s, colour); // muzzle
+  circ(c, x + 38 * s, y - 23 * s, 2.6 * s, '#2c2a3a'); // nose
+  circ(c, x + 24 * s, y - 29 * s, 2.2 * s, '#2c2a3a'); // eye
+  ell(c, x + 16 * s, y - 30 * s, 5 * s, 10 * s, '#7c5227'); // floppy ear
+  for (const dx of [-15, -7, 11, 18]) line(c, x + dx * s, y - 10 * s, x + dx * s, y, colour, 6 * s);
+  c.strokeStyle = colour;
+  c.lineWidth = 5 * s;
+  c.lineCap = 'round';
+  c.beginPath();
+  c.moveTo(x - 21 * s, y - 22 * s);
+  c.quadraticCurveTo(x - 34 * s, y - 34 * s, x - 30 * s, y - 44 * s);
+  c.stroke();
+  rect(c, x + 12 * s, y - 20 * s, 12 * s, 5 * s, '#b83a48'); // collar
+  circ(c, x + 18 * s, y - 13 * s, 2.6 * s, '#f2b544');
+}
+
+// Pennant flags strung along a sagging line (rigging, eaves, dome ribs).
+function pennants(c, x1, y1, x2, y2, sag, n, cols) {
+  c.strokeStyle = 'rgba(50,36,30,0.7)';
+  c.lineWidth = 1.7;
+  c.beginPath();
+  c.moveTo(x1, y1);
+  c.quadraticCurveTo((x1 + x2) / 2, Math.max(y1, y2) + sag * 2, x2, y2);
+  c.stroke();
+  for (let i = 1; i < n; i++) {
+    const t = i / n;
+    const x = x1 + (x2 - x1) * t;
+    const y = y1 + (y2 - y1) * t + Math.sin(t * Math.PI) * sag;
+    poly(c, [[x - 7, y], [x + 7, y], [x, y + 15]], cols[i % cols.length]);
+  }
+}
+
+// Big soft leaves cropped by a bottom corner — the classic foreground
+// frame. side: -1 bottom-left, 1 bottom-right.
+function cornerLeaves(c, side, dark, light, seed) {
+  const r = rng(seed);
+  const bx = side < 0 ? -14 : PANEL_W + 14;
+  for (let i = 0; i < 15; i++) {
+    const x = bx - side * r() * 86;
+    const y = PANEL_H + 8 - r() * 78;
+    ell(c, x, y, 17 + r() * 17, 8 + r() * 8, i % 3 ? dark : light);
+  }
+}
+
 // ---- scene 1: Dawn Market ------------------------------------------------
 
 function paintMarket(c, alt) {
@@ -505,12 +578,15 @@ function paintMarket(c, alt) {
   ell(c, 230, 398, 17, 8, '#f2c94c');
   ell(c, 230, 388, 15, 7, '#f6d878');
   poly(c, [[230, 388], [244, 384], [244, 392]], '#e8b83c');
-  // price tags pinned to the counters
+  // price tags pinned to the counters (the centre one is repriced)
   for (const [x, y] of [[84, 374], [286, 384], [472, 378]]) {
     rr(c, x - 15, y - 10, 30, 20, 3);
     c.fillStyle = '#f6ead2';
     c.fill();
-    text(c, '2¢', x, y + 1, 14, '#7c4436');
+    c.strokeStyle = 'rgba(124,68,54,0.6)';
+    c.lineWidth = 1.4;
+    c.stroke();
+    text(c, x === 286 && alt('price-tag') ? '5¢' : '2¢', x, y + 1, 14, '#7c4436');
   }
   // bulb strings under each awning lip
   stringLights(c, 24, 304, 216, 304, 12, 8);
@@ -574,6 +650,21 @@ function paintMarket(c, alt) {
       ell(c, bx + (branch() - 0.5) * 96, branch() * 52, 11 + branch() * 9, 6 + branch() * 5, i % 3 ? 'rgba(62,110,72,0.9)' : 'rgba(96,150,84,0.9)');
     }
   }
+  // v3 depth: pigeons working the cobbles, a market dog, a second cat
+  // asleep on the centre roof, laundry strung between the back houses,
+  // and a cropped foreground crate of oranges in the near corner
+  pigeon(c, 318, 452, 0.85);
+  pigeon(c, 352, 458, 0.7, -1);
+  dog(c, 168, 466, 0.82);
+  cat(c, 490, 128, 0.72, '#8a6a52');
+  line(c, 356, 168, 438, 160, 'rgba(90,58,42,0.75)', 1.8);
+  rect(c, 366, 166, 17, 22, '#f6ead2');
+  rect(c, 390, 164, 15, 19, '#9be3c9');
+  rect(c, 412, 162, 16, 23, '#f2b8c6');
+  crate(c, -26, 436, 92, 44);
+  for (let i = 0; i < 4; i++) circ(c, 2 + i * 17, 434, 10, '#f28c28');
+  cornerLeaves(c, 1, 'rgba(52,96,64,0.92)', 'rgba(84,138,76,0.92)', 97);
+  vignette(c, 'rgba(90,40,20,0.26)');
 }
 
 // ---- scene 2: Harbor Morning ----------------------------------------------
@@ -783,8 +874,8 @@ function paintHarbor(c, alt) {
   poly(c, [[382, 420], [414, 420], [406, 392], [390, 392]], alt('buoy-colour') ? '#2a9d8f' : '#e4572e');
   rect(c, 386, 402, 24, 7, '#f6f1e7');
   circ(c, 398, 388, 5, '#33415e');
-  // second small buoy far right
-  poly(c, [[508, 428], [534, 428], [528, 408], [514, 408]], '#f2b544');
+  // second small buoy far right (its colour changes in the twin)
+  poly(c, [[508, 428], [534, 428], [528, 408], [514, 408]], alt('far-buoy') ? '#e76f9a' : '#f2b544');
   rect(c, 512, 416, 18, 6, '#f6f1e7');
   ell(c, 521, 432, 22, 4.5, 'rgba(255,255,255,0.4)');
 
@@ -825,6 +916,27 @@ function paintHarbor(c, alt) {
   line(c, 216, 447, 216, 454, '#e4572e', 2.4);
   // harbour cat watching the fish crates
   cat(c, 168, 442, 0.85, '#e8e2d5');
+  // v3 depth: pennants along the jib stay, the mast shimmering in the
+  // swell, a drying net on the dock post, and near-water foreground —
+  // a drifting crate and a gull riding the chop, cropped by the frame
+  pennants(c, 184, 202, 120, 332, 5, 7, ['#e4572e', '#f2b544', '#2a9d8f', '#e76f9a']);
+  for (let i = 0; i < 5; i++) {
+    rect(c, 176 + Math.sin(i * 1.9) * 7, 390 + i * 7, 15, 3, 'rgba(246,234,210,0.4)');
+  }
+  c.strokeStyle = 'rgba(90,70,45,0.75)';
+  c.lineWidth = 1.6;
+  for (let i = 0; i < 5; i++) {
+    line(c, 30 + i * 9, 356, 22 + i * 9, 404, 'rgba(90,70,45,0.65)', 1.5);
+    line(c, 28, 364 + i * 9, 68, 358 + i * 9, 'rgba(90,70,45,0.5)', 1.3);
+  }
+  ell(c, 452, 456, 46, 7, 'rgba(255,255,255,0.4)');
+  crate(c, 424, 428, 56, 30);
+  ell(c, 452, 458, 40, 6, 'rgba(29,111,142,0.55)');
+  ell(c, 524, 454, 17, 9, '#f6f9fb');
+  circ(c, 539, 445, 7.5, '#f6f9fb');
+  poly(c, [[546, 445], [557, 448], [546, 451]], '#f2a541');
+  ell(c, 520, 451, 11, 5.5, '#c3d5e2');
+  vignette(c, 'rgba(18,52,80,0.24)');
 }
 
 // ---- scene 3: The Greenhouse ----------------------------------------------
@@ -937,6 +1049,17 @@ function paintGreenhouse(c, alt) {
     c.setLineDash([]);
   }
 
+  // dragonfly over the monstera (its body changes colour)
+  const dfly = alt('dragonfly') ? '#7b5ea7' : '#1f9d8f';
+  ell(c, 322, 156, 17, 5, 'rgba(255,255,255,0.65)');
+  ell(c, 356, 156, 17, 5, 'rgba(255,255,255,0.65)');
+  ell(c, 324, 170, 13, 4.4, 'rgba(255,255,255,0.5)');
+  ell(c, 354, 170, 13, 4.4, 'rgba(255,255,255,0.5)');
+  line(c, 339, 150, 339, 190, dfly, 6);
+  circ(c, 339, 147, 6, dfly);
+  circ(c, 336, 145, 2.4, '#2c2a3a');
+  circ(c, 342, 145, 2.4, '#2c2a3a');
+
   // monstera-like plant centre (one big leaf missing)
   rect(c, 268, 330, 66, 12, '#7c5227');
   poly(c, [[272, 342], [330, 342], [322, 392], [280, 392]], '#96622f');
@@ -1029,6 +1152,37 @@ function paintGreenhouse(c, alt) {
     circ(c, 456, 406, 5, 'rgba(255,255,255,0.5)');
   }
   flowerPot(c, 524, 420, 0.85, '#b388e6');
+  // v3 depth: festoon bulbs under the arch, a wind chime and birdhouse
+  // in the rafters, seed packets and tools by the beds, a ladybug on a
+  // foreground leaf, and big cropped fern fronds framing both corners
+  stringLights(c, 26, 96, 280, 58, 26, 9, ['#ffd97a', '#ffb3c6', '#b5e3a8']);
+  stringLights(c, 280, 58, 534, 96, 26, 9, ['#b5e3a8', '#ffd97a', '#ffb3c6']);
+  line(c, 196, 84, 196, 112, '#5a7a5e', 2);
+  for (let i = 0; i < 4; i++) {
+    rect(c, 186 + i * 7, 112, 4, 20 + (i % 2) * 8, '#c9b458');
+    circ(c, 188 + i * 7, 138 + (i % 2) * 8, 2.6, '#8a6a35');
+  }
+  poly(c, [[452, 64], [478, 44], [504, 64]], '#8a5a30');
+  rect(c, 458, 64, 40, 36, '#c98a5a');
+  circ(c, 478, 80, 9, '#4a3226');
+  line(c, 470, 94, 486, 94, '#6e4525', 3.4);
+  for (const [x, col] of [[150, '#e76f9a'], [172, '#f2a541'], [194, '#5e8ce6']]) {
+    rr(c, x, 428, 19, 26, 2);
+    c.fillStyle = '#f6ead2';
+    c.fill();
+    circ(c, x + 9.5, 439, 6, col);
+    rect(c, x + 3, 448, 13, 3, 'rgba(90,70,45,0.7)');
+  }
+  line(c, 398, 462, 414, 428, '#8a6a45', 4.4);
+  poly(c, [[414, 428], [426, 416], [420, 432]], '#8b93a7');
+  ell(c, 238, 452, 11, 8, '#d62839');
+  line(c, 238, 444, 238, 460, '#2c2a3a', 2.4);
+  circ(c, 233, 449, 2.2, '#2c2a3a');
+  circ(c, 243, 455, 2.2, '#2c2a3a');
+  circ(c, 238, 443, 4.4, '#2c2a3a');
+  cornerLeaves(c, -1, 'rgba(34,92,52,0.94)', 'rgba(62,140,84,0.94)', 101);
+  cornerLeaves(c, 1, 'rgba(34,92,52,0.94)', 'rgba(62,140,84,0.94)', 103);
+  vignette(c, 'rgba(24,64,38,0.24)');
 }
 
 // ---- scene 4: Night Station ------------------------------------------------
@@ -1112,6 +1266,12 @@ function paintStation(c, alt) {
   // festoon lights strung the length of the platform
   stringLights(c, 74, 238, 282, 224, 22, 9);
   stringLights(c, 282, 224, 516, 238, 22, 9);
+  // in the twin the waiting silhouette in the middle window wears a hat
+  if (alt('window-hat')) {
+    ell(c, 238, 244, 15, 4, 'rgba(50,34,52,0.92)');
+    poly(c, [[229, 244], [247, 244], [244, 231], [232, 231]], 'rgba(50,34,52,0.92)');
+    rect(c, 230, 239, 16, 4, '#b83a48');
+  }
 
   // poster (sun changes colour)
   rr(c, 92, 160, 52, 62, 4);
@@ -1264,6 +1424,32 @@ function paintStation(c, alt) {
   poly(c, [[173, 445], [180, 448], [173, 450]], '#f2a541');
   poly(c, [[147, 450], [134, 455], [149, 457]], '#6d7688');
   cat(c, 292, 458, 0.8, '#3c3a4a');
+  // v3 depth: pigeons roosting on the canopy, a departure board over
+  // the train, a luggage trolley cropped by the near corner and steam
+  // drifting across the foreground
+  pigeon(c, 168, 142, 0.72);
+  pigeon(c, 352, 142, 0.62, -1);
+  rr(c, 306, 236, 66, 42, 4);
+  c.fillStyle = '#141126';
+  c.fill();
+  c.strokeStyle = 'rgba(246,234,210,0.55)';
+  c.lineWidth = 1.8;
+  c.stroke();
+  text(c, '9:05', 339, 250, 17, '#ffd97a');
+  text(c, 'NORTH', 339, 267, 11, '#b9aed6');
+  rr(c, -14, 424, 74, 40, 6);
+  c.fillStyle = '#5e4a7d';
+  c.fill();
+  rect(c, -14, 440, 74, 6, 'rgba(0,0,0,0.3)');
+  rr(c, -6, 392, 58, 34, 6);
+  c.fillStyle = '#2a7d6f';
+  c.fill();
+  rect(c, -6, 406, 58, 5, 'rgba(0,0,0,0.3)');
+  circ(c, 8, 468, 9, '#1c1c28');
+  circ(c, 48, 468, 9, '#1c1c28');
+  cloud(c, 548, 452, 0.85, 'rgba(230,230,245,0.34)');
+  cloud(c, 512, 466, 0.65, 'rgba(230,230,245,0.28)');
+  vignette(c, 'rgba(8,6,24,0.4)');
 }
 
 // ---- scene 5: Snow Village -------------------------------------------------
@@ -1449,7 +1635,8 @@ function paintSnow(c, alt) {
   ell(c, 30, 322, 26, 6, '#ffffff');
   for (const [x, y, s, col] of [[212, 428, 1, '#b83a48'], [238, 438, 0.8, '#2a7d6f'], [306, 434, 0.9, '#5e8ce6']]) {
     rr(c, x, y, 30 * s, 24 * s, 3);
-    c.fillStyle = col;
+    // the blue gift by the path is pink in the twin
+    c.fillStyle = x === 306 && alt('gift-colour') ? '#e76f9a' : col;
     c.fill();
     rect(c, x + 12 * s, y, 6 * s, 24 * s, '#f2b544');
     rect(c, x, y + 9 * s, 30 * s, 5 * s, '#f2b544');
@@ -1460,6 +1647,27 @@ function paintSnow(c, alt) {
     ell(c, 150 + i * 22 + (steps() - 0.5) * 8, 452 - i * 2.4 + (i % 2) * 7, 7, 3.4, 'rgba(160,190,225,0.65)');
   }
   pine(c, 540, 356, 0.8);
+  // v3 depth: festoon lights along both eaves, a child and the village
+  // dog in the foreground, a robin on the fence, snow-laden branches
+  // cropped by the top corners and a drift along the near edge
+  stringLights(c, 294, 248, 434, 248, 7, 7, ['#9be3c9', '#ffd97a', '#ff9e7d']);
+  person(c, 388, 466, 0.58, '#2a7d6f', '#b83a48', { scarf: '#f2b544', hair: '#4a2c1c' });
+  dog(c, 196, 468, 0.72, '#e8e2d5');
+  ell(c, 550, 392, 10, 7.5, '#6d7688');
+  ell(c, 554, 396, 6, 5, '#d62839');
+  circ(c, 558, 386, 5.5, '#6d7688');
+  poly(c, [[563, 386], [571, 388], [563, 390]], '#f2a541');
+  const bough = rng(107);
+  for (const bx of [-8, 568]) {
+    for (let i = 0; i < 16; i++) {
+      const x = bx + (bough() - 0.5) * 110;
+      const y = bough() * 46;
+      ell(c, x, y, 15 + bough() * 13, 7 + bough() * 5, i % 3 ? 'rgba(38,94,66,0.95)' : 'rgba(240,248,255,0.95)');
+    }
+  }
+  ell(c, 90, 480, 190, 26, '#ffffff');
+  ell(c, 430, 484, 210, 28, '#f7fbff');
+  vignette(c, 'rgba(70,110,160,0.2)');
   // falling snow, identical in both twins
   const flake = rng(71);
   for (let i = 0; i < 110; i++) {
@@ -1515,6 +1723,15 @@ function paintObservatory(c, alt) {
   c.stroke();
   circ(c, 118, 52, 7, '#e8e2f5');
   circ(c, 300, 44, 5, '#e8e2f5');
+  // a comet crossing the dome opening (gone in the twin)
+  if (!alt('comet')) {
+    glow(c, 72, 88, 30, 'rgba(160,220,255,0.55)');
+    for (const [dx, dy, w] of [[-52, -34, 5], [-58, -22, 3.4], [-46, -44, 3]]) {
+      line(c, 72, 88, 72 + dx, 88 + dy, 'rgba(170,225,255,0.8)', w);
+    }
+    circ(c, 72, 88, 8, '#eaf7ff');
+    circ(c, 72, 88, 4, '#9fd8f2');
+  }
 
   // dome ribs
   c.strokeStyle = 'rgba(150,130,200,0.5)';
@@ -1703,6 +1920,37 @@ function paintObservatory(c, alt) {
   circ(c, 508, 412, 4, '#f2b544');
   // cat asleep by the telescope
   cat(c, 392, 452, 0.9, '#4a4468');
+  // v3 depth: a hanging lantern, brass pipework behind the desk, a
+  // patterned rug, a globe by the shelves, a floor lantern, and two
+  // cropped foreground gears turning in front of the picture plane
+  lantern(c, 534, 66, '#f2b544', 0.8);
+  line(c, 336, 364, 556, 364, '#8a6a35', 7);
+  line(c, 336, 364, 556, 364, '#d9a441', 2.4);
+  for (const x of [372, 452, 532]) circ(c, x, 364, 7, '#b08a3e');
+  c.strokeStyle = 'rgba(217,164,65,0.5)';
+  c.lineWidth = 3;
+  c.beginPath();
+  c.ellipse(300, 446, 150, 15, 0, 0, Math.PI * 2);
+  c.stroke();
+  c.beginPath();
+  c.ellipse(300, 446, 104, 10, 0, 0, Math.PI * 2);
+  c.stroke();
+  circ(c, 186, 438, 21, '#5e8ce6');
+  ell(c, 178, 432, 10, 7, '#7fb069');
+  ell(c, 196, 446, 8, 6, '#7fb069');
+  c.strokeStyle = '#d9a441';
+  c.lineWidth = 3;
+  c.beginPath();
+  c.ellipse(186, 438, 21, 8, -0.5, 0, Math.PI * 2);
+  c.stroke();
+  line(c, 186, 459, 186, 468, '#5a4630', 5);
+  glow(c, 350, 444, 34, 'rgba(255,190,90,0.5)');
+  ell(c, 350, 444, 11, 14, '#f2b544');
+  rect(c, 343, 428, 14, 5, '#5a3a22');
+  rect(c, 343, 456, 14, 5, '#5a3a22');
+  gear(c, -8, 484, 46, 9, 'rgba(32,24,58,0.92)', 0.3);
+  gear(c, 570, 488, 52, 10, 'rgba(32,24,58,0.92)', 0.8);
+  vignette(c, 'rgba(6,4,20,0.42)');
 }
 
 const PAINTERS = {

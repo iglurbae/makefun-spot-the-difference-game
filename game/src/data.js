@@ -28,7 +28,7 @@ export const SETS = [
     sky: ['#ffd9a0', '#ff9e7d'],
     accent: '#e4572e',
     difficulty: 'Gentle',
-    time: 150,
+    time: 160,
     diffs: [
       d('lantern-colour', 118, 128, 'the hanging lantern changed colour'),
       d('awning-stripe', 314, 290, 'an awning stripe changed colour'),
@@ -37,6 +37,7 @@ export const SETS = [
       d('sign-word', 473, 217, 'the stall sign says something else'),
       d('apple-count', 180, 374, 'an apple is missing from the crate'),
       d('cat', 452, 352, 'the cat on the crates is gone'),
+      d('price-tag', 286, 384, 'the cloth stall price tag was repriced'),
     ],
   },
   {
@@ -46,7 +47,7 @@ export const SETS = [
     sky: ['#bfe6f5', '#7fc4de'],
     accent: '#1d6f8e',
     difficulty: 'Steady',
-    time: 165,
+    time: 175,
     diffs: [
       d('lighthouse-band', 484, 158, 'a lighthouse band changed colour'),
       d('lighthouse-window', 484, 226, 'the lighthouse window went dark'),
@@ -56,6 +57,7 @@ export const SETS = [
       d('gull', 326, 88, 'a gull is missing'),
       d('barrel-count', 124, 408, 'a barrel is missing'),
       d('buoy-colour', 398, 404, 'the buoy changed colour'),
+      d('far-buoy', 521, 418, 'the far buoy changed colour'),
     ],
   },
   {
@@ -65,7 +67,7 @@ export const SETS = [
     sky: ['#dff3d8', '#a8dba8'],
     accent: '#2e7d4f',
     difficulty: 'Tricky',
-    time: 180,
+    time: 190,
     diffs: [
       d('butterfly', 148, 138, 'the butterfly changed colour'),
       d('bee', 258, 158, 'the bee is gone'),
@@ -76,6 +78,7 @@ export const SETS = [
       d('flower-colour', 92, 378, 'the potted flowers changed colour'),
       d('mushroom-count', 344, 428, 'a mushroom is missing'),
       d('watering-can', 470, 404, 'the watering can is gone'),
+      d('dragonfly', 339, 168, 'the dragonfly changed colour'),
     ],
   },
   {
@@ -85,7 +88,7 @@ export const SETS = [
     sky: ['#2b2a55', '#171733'],
     accent: '#f2b544',
     difficulty: 'Sharp',
-    time: 195,
+    time: 205,
     diffs: [
       d('moon', 502, 72, 'the moon turned around'),
       d('clock-hands', 282, 116, 'the station clock shows another hour'),
@@ -97,6 +100,7 @@ export const SETS = [
       d('train-number', 216, 372, 'the number on the train changed'),
       d('pigeon', 352, 398, 'the pigeon is gone'),
       d('suitcase', 472, 414, 'the suitcase changed colour'),
+      d('window-hat', 238, 240, 'the waiting silhouette is wearing a hat'),
     ],
   },
   {
@@ -106,7 +110,7 @@ export const SETS = [
     sky: ['#cfe4f7', '#8fb6dd'],
     accent: '#b83a48',
     difficulty: 'Keen',
-    time: 210,
+    time: 220,
     diffs: [
       d('chimney-smoke', 362, 118, 'a puff of chimney smoke is missing'),
       d('tree-star', 264, 182, 'the star on the tree changed colour'),
@@ -119,6 +123,7 @@ export const SETS = [
       d('sled', 158, 424, 'the sled is gone'),
       d('snowballs', 84, 434, 'a snowball is missing'),
       d('fence-picket', 536, 426, 'a fence picket is missing'),
+      d('gift-colour', 320, 446, 'the gift by the path changed colour'),
     ],
   },
   {
@@ -128,7 +133,7 @@ export const SETS = [
     sky: ['#241d4d', '#120e2e'],
     accent: '#d9a441',
     difficulty: 'Expert',
-    time: 225,
+    time: 235,
     diffs: [
       d('planet-ring', 196, 92, 'the ringed planet changed colour'),
       d('dome-window', 282, 126, 'the dome window went dark'),
@@ -142,6 +147,7 @@ export const SETS = [
       d('candle', 432, 404, 'the candle went out'),
       d('owl-eyes', 252, 420, 'the owl opened its eyes'),
       d('astrolabe', 508, 420, 'the astrolabe ring changed colour'),
+      d('comet', 72, 88, 'the comet is gone'),
     ],
   },
 ];

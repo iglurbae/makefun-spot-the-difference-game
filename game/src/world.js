@@ -9,6 +9,9 @@ export const HINTS_PER_SET = 3;
 export const HINT_COST = 150;
 export const WRONG_TIME_COST = 5;
 export const BASE_POINTS = 100;
+export const QUICK_WINDOW = 6; // seconds between finds for a combo bonus
+export const CLEAN_SET_BONUS = 250; // finish with no wrong clicks
+export const NO_HINT_BONUS = 150; // finish without spending a hint
 
 export function createGame() {
   return {
@@ -20,6 +23,7 @@ export function createGame() {
     setScore: 0,
     streak: 0,
     bestStreak: 0,
+    lastFindAt: -Infinity, // for the quick-combo bonus
     mistakes: 0,
     hintsLeft: HINTS_PER_SET,
     hintsUsed: 0,
@@ -56,6 +60,7 @@ export function startSet(game, index) {
   game.found = new Set();
   game.setScore = 0;
   game.streak = 0;
+  game.lastFindAt = -Infinity;
   game.mistakes = 0;
   game.hintsLeft = HINTS_PER_SET;
   game.hintsUsed = 0;
@@ -102,19 +107,28 @@ export function markAt(game, x, y, side, now = 0) {
     game.found.add(best.id);
     game.streak += 1;
     game.bestStreak = Math.max(game.bestStreak, game.streak);
-    const points = Math.round(BASE_POINTS * streakMultiplier(game.streak - 1));
+    // Quick combo: chaining finds inside the window pays extra, more
+    // the longer the chain — speed is a skill, not just survival.
+    const quick = game.streak >= 2 && now - game.lastFindAt <= QUICK_WINDOW
+      ? 20 + 10 * Math.min(game.streak - 2, 6)
+      : 0;
+    game.lastFindAt = now;
+    const points = Math.round(BASE_POINTS * streakMultiplier(game.streak - 1)) + quick;
     game.score += points;
     game.setScore += points;
     if (game.hint && game.hint.id === best.id) game.hint = null;
     game.fx.push({ kind: 'found', x: best.x, y: best.y, side, t: now, label: `+${points}` });
-    say(game, `Found: ${best.label}  (+${points})`, 2.6, now);
+    say(game, quick
+      ? `Quick combo ×${game.streak}: ${best.label}  (+${points})`
+      : `Found: ${best.label}  (+${points})`, 2.6, now);
     if (remainingCount(game) === 0) return finishSet(game, now, best, points);
-    return { kind: 'found', diff: best, points, streak: game.streak };
+    return { kind: 'found', diff: best, points, streak: game.streak, quick };
   }
 
   // A wrong click cracks the glass, costs time and breaks the streak.
   game.mistakes += 1;
   game.streak = 0;
+  game.lastFindAt = -Infinity;
   game.timeLeft = Math.max(0, game.timeLeft - WRONG_TIME_COST);
   game.fx.push({ kind: 'wrong', x, y, side, t: now, label: `-${WRONG_TIME_COST}s` });
   say(game, `Not a difference — minus ${WRONG_TIME_COST} seconds`, 2.2, now);
@@ -127,20 +141,29 @@ export function markAt(game, x, y, side, now = 0) {
 
 function finishSet(game, now, lastDiff, lastPoints) {
   const timeBonus = Math.round(game.timeLeft) * 5;
-  game.score += timeBonus;
-  game.setScore += timeBonus;
+  const cleanBonus = game.mistakes === 0 ? CLEAN_SET_BONUS : 0;
+  const noHintBonus = game.hintsUsed === 0 ? NO_HINT_BONUS : 0;
+  const bonus = timeBonus + cleanBonus + noHintBonus;
+  game.score += bonus;
+  game.setScore += bonus;
   const stars = starsFor(game);
   const grade = gradeFor(game, stars);
-  game.results[game.setIndex] = { stars, grade, score: game.setScore };
+  game.results[game.setIndex] = { stars, grade, score: game.setScore, bonus };
   game.unlocked = Math.max(game.unlocked, Math.min(SETS.length - 1, game.setIndex + 1));
   const campaignDone = game.results.filter(Boolean).length === SETS.length;
   game.mode = campaignDone ? 'campaign' : 'setwin';
-  say(game, `${setDef(game).name} complete — time bonus +${timeBonus}`, 4, now);
+  const extras = [
+    cleanBonus ? `clean set +${cleanBonus}` : '',
+    noHintBonus ? `no hints +${noHintBonus}` : '',
+  ].filter(Boolean).join(' · ');
+  say(game, `${setDef(game).name} complete — time bonus +${timeBonus}${extras ? ` · ${extras}` : ''}`, 4, now);
   return {
     kind: campaignDone ? 'campaign' : 'setwin',
     diff: lastDiff,
     points: lastPoints,
     timeBonus,
+    cleanBonus,
+    noHintBonus,
     stars,
     grade,
   };

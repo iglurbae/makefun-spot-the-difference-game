@@ -36,7 +36,36 @@ game.frozen = frozen;
 // with the other make.fun games.
 function stageShot(name) {
   const find = (ids) => ids.forEach((id) => game.found.add(id));
+  // Prior sets already cleared, so the strip shows a campaign in
+  // progress (stars and grades) behind the current hunt.
+  const cleared = (n) => {
+    game.results = [
+      { stars: 3, grade: 'S', score: 1890, bonus: 740 },
+      { stars: 3, grade: 'A', score: 2010, bonus: 690 },
+      { stars: 2, grade: 'B', score: 1640, bonus: 420 },
+      { stars: 3, grade: 'A', score: 2280, bonus: 610 },
+      { stars: 2, grade: 'B', score: 1970, bonus: 380 },
+    ].slice(0, n);
+    game.unlocked = Math.min(5, n);
+  };
   if (name === 'cover') {
+    // The densest scene first: the Expert observatory mid-hunt, seven
+    // ringed in both twins, six still hiding, no lens in the way.
+    startSet(game, 5);
+    cleared(5);
+    find(['planet-ring', 'big-gear', 'banner', 'telescope', 'book-spine', 'owl-eyes', 'comet']);
+    game.score = 8120;
+    game.setScore = 1330;
+    game.streak = 7;
+    game.bestStreak = 7;
+    game.hintsLeft = 2;
+    game.hintsUsed = 1;
+    game.timeLeft = 76; // amber stretch of the timer bar
+    game.message = 'Quick combo ×7: the telescope tilted  (+295)';
+    game.messageUntil = 99;
+    game.fx = [{ kind: 'found', x: 316, y: 276, side: 1, t: 1.55, label: '+295' }];
+  } else if (name === 'play') {
+    // Dawn Market, the title scene: four ringed, four to go.
     startSet(game, 0);
     find(['lantern-colour', 'awning-stripe', 'sign-word', 'cat']);
     game.score = 1450;
@@ -45,29 +74,17 @@ function stageShot(name) {
     game.bestStreak = 4;
     game.hintsLeft = 2;
     game.hintsUsed = 1;
-    game.timeLeft = 96;
+    game.timeLeft = 104;
     game.message = 'Found: the cat on the crates is gone  (+175)';
     game.messageUntil = 99;
     game.fx = [{ kind: 'found', x: 452, y: 352, side: 1, t: 1.55, label: '+175' }];
-  } else if (name === 'play') {
-    startSet(game, 1);
-    game.unlocked = 1;
-    find(['lighthouse-band', 'mast-flag', 'sail-stripe', 'hull-number', 'buoy-colour']);
-    game.score = 2680;
-    game.setScore = 1230;
-    game.streak = 5;
-    game.bestStreak = 5;
-    game.hintsLeft = 2;
-    game.hintsUsed = 1;
-    game.timeLeft = 74;
-    game.message = 'Found: the number on the hull changed  (+200)';
-    game.messageUntil = 99;
-    game.fx = [{ kind: 'found', x: 268, y: 362, side: 0, t: 1.55, label: '+200' }];
   } else if (name === 'hint') {
+    // Snow Village under time pressure: the hint neighbourhood glows
+    // in both pictures, the timer is red, five ringed, seven hiding.
     startSet(game, 4);
-    game.unlocked = 4;
+    cleared(4);
     find(['tree-star', 'ornament', 'snowman-scarf', 'house-window', 'sled']);
-    game.score = 3900;
+    game.score = 7340;
     game.setScore = 1100;
     game.streak = 2;
     game.bestStreak = 6;
@@ -77,27 +94,53 @@ function stageShot(name) {
     game.hint = { id: 'snowman-hat', x: 430, y: 286, until: 99 };
     game.message = 'Hint: search the glowing neighbourhood  (-150)';
     game.messageUntil = 99;
-    view.lensOn = true;
-    view.mouse = { x: PANEL_RX + 452, y: PANEL_Y + 302 };
   } else if (name === 'station') {
-    // Night Station mid-hunt: five ringed, five still hiding, the lens
+    // Night Station mid-hunt: five ringed, six still hiding, the lens
     // parked on an arched window and the timer into its amber stretch.
     startSet(game, 3);
-    game.unlocked = 3;
+    cleared(3);
     find(['clock-hands', 'platform-sign', 'poster', 'train-stripe', 'suitcase']);
-    game.score = 4310;
+    game.score = 6620;
     game.setScore = 1080;
     game.streak = 5;
     game.bestStreak = 7;
     game.mistakes = 1;
     game.hintsLeft = 2;
     game.hintsUsed = 1;
-    game.timeLeft = 64;
+    game.timeLeft = 68;
     game.message = 'Found: the suitcase changed colour  (+200)';
     game.messageUntil = 99;
     game.fx = [{ kind: 'found', x: 472, y: 414, side: 1, t: 1.55, label: '+200' }];
     view.lensOn = true;
-    view.mouse = { x: PANEL_LX + 238, y: PANEL_Y + 252 };
+    view.mouse = { x: PANEL_LX + 118, y: PANEL_Y + 392 };
+  } else if (name === 'harbor') {
+    startSet(game, 1);
+    cleared(1);
+    find(['lighthouse-band', 'mast-flag', 'sail-stripe', 'hull-number', 'buoy-colour']);
+    game.score = 3980;
+    game.setScore = 1230;
+    game.streak = 5;
+    game.bestStreak = 5;
+    game.hintsLeft = 2;
+    game.hintsUsed = 1;
+    game.timeLeft = 82;
+    game.message = 'Found: the number on the hull changed  (+200)';
+    game.messageUntil = 99;
+    game.fx = [{ kind: 'found', x: 268, y: 362, side: 0, t: 1.55, label: '+200' }];
+  } else if (name === 'greenhouse') {
+    startSet(game, 2);
+    cleared(2);
+    find(['butterfly', 'bee', 'big-leaf', 'flower-colour', 'dragonfly']);
+    game.score = 5560;
+    game.setScore = 1180;
+    game.streak = 5;
+    game.bestStreak = 6;
+    game.hintsLeft = 2;
+    game.hintsUsed = 1;
+    game.timeLeft = 96;
+    game.message = 'Found: the dragonfly changed colour  (+200)';
+    game.messageUntil = 99;
+    game.fx = [{ kind: 'found', x: 339, y: 168, side: 1, t: 1.55, label: '+200' }];
   }
   game.mode = 'play';
 }

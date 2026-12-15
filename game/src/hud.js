@@ -5,7 +5,7 @@
 // themselves are render.js; the rules are world.js.
 
 import { W, H, PANEL_W, PANEL_H, PANEL_Y, PANEL_LX, PANEL_RX, SETS } from './data.js';
-import { remainingCount, setDef, totalStars } from './world.js';
+import { remainingCount, setDef, streakMultiplier, totalStars } from './world.js';
 import { paintScene } from './render.js';
 
 export const BUTTONS = [
@@ -76,7 +76,7 @@ function drawTopBar(c, game, now) {
   const set = setDef(game);
   text(c, 'TWIN LANTERNS', 20, 30, 34, GOLD, 'left');
   text(c, 'the mirrored market · spot the difference', 22, 60, 15, DIM, 'left', 600);
-  text(c, `SET ${game.setIndex + 1} OF 6 — ${set.name.toUpperCase()}`, 640, 30, 25, INK);
+  text(c, `SET ${game.setIndex + 1} OF 6 — ${set.name.toUpperCase()}`, 640, 30, set.name.length > 16 ? 21 : 25, INK);
   text(c, set.place, 640, 58, 15, DIM, 'center', 600);
 
   // score / streak / hints cluster, three tidy columns
@@ -90,7 +90,10 @@ function drawTopBar(c, game, now) {
   }
   const streakHot = game.streak >= 3;
   text(c, 'STREAK', 1036, 18, 13, DIM);
-  text(c, game.streak > 1 ? `×${game.streak}` : '—', 1036, 42, 26, streakHot ? '#ff9e57' : DIM);
+  text(c, game.streak > 1 ? `×${game.streak}` : '—', 1036, 40, 26, streakHot ? '#ff9e57' : DIM);
+  // the combo is worth points, so say what the next find pays
+  const mult = streakMultiplier(game.streak);
+  text(c, game.streak > 0 ? `combo ${mult.toFixed(2).replace(/0$/, '')}× pts` : 'chain finds!', 1036, 63, 13.5, streakHot ? '#ffb37a' : DIM, 'center', 700);
   text(c, 'SCORE', 1260, 18, 13, DIM, 'right');
   text(c, game.score.toLocaleString('en-US'), 1260, 42, 30, INK, 'right');
 
@@ -108,6 +111,9 @@ function drawTopBar(c, game, now) {
     c.fill();
     c.globalAlpha = 1;
   }
+  // quarter ticks so the drain reads at a glance
+  c.fillStyle = 'rgba(20,16,31,0.55)';
+  for (const q of [0.25, 0.5, 0.75]) c.fillRect(18 + (W - 36) * q - 1, 81, 2, 12);
   rr(c, W - 92, 78, 74, 18, 9);
   c.fillStyle = 'rgba(20,16,31,0.85)';
   c.fill();
@@ -157,6 +163,14 @@ function drawPanel(c, game, side, px, label, view) {
     if (!game.found.has(diff.id)) continue;
     const n = order.indexOf(diff.id) + 1;
     const pulse = 1 + 0.07 * Math.sin(now * 4 + n);
+    const halo = c.createRadialGradient(diff.x, diff.y, 18, diff.x, diff.y, 46);
+    halo.addColorStop(0, 'rgba(255,210,60,0)');
+    halo.addColorStop(0.72, 'rgba(255,210,60,0.28)');
+    halo.addColorStop(1, 'rgba(255,210,60,0)');
+    c.fillStyle = halo;
+    c.beginPath();
+    c.arc(diff.x, diff.y, 46, 0, Math.PI * 2);
+    c.fill();
     c.beginPath();
     c.arc(diff.x, diff.y, 27 * pulse, 0, Math.PI * 2);
     c.strokeStyle = 'rgba(20,16,31,0.65)';
@@ -245,14 +259,20 @@ function drawFx(c, fx, now, side) {
     c.strokeStyle = `rgba(255,210,60,${0.85 * (1 - k)})`;
     c.lineWidth = 4;
     c.stroke();
-    for (let i = 0; i < 10; i++) {
-      const a = (i / 10) * Math.PI * 2 + fx.x * 0.01;
-      const dist = 18 + age * 58;
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2 + fx.x * 0.01;
+      const dist = 18 + age * 62;
       const x = fx.x + Math.cos(a) * dist;
-      const y = fx.y + Math.sin(a) * dist - age * 16;
-      c.fillStyle = `rgba(255,230,140,${1 - k})`;
+      const y = fx.y + Math.sin(a) * dist - age * 18;
+      const s = 6.5 * (1 - k) + 1.5;
+      c.fillStyle = i % 3 ? `rgba(255,230,140,${1 - k})` : `rgba(255,158,87,${1 - k})`;
+      // four-point sparkle star, not a dot
       c.beginPath();
-      c.arc(x, y, 3.4 * (1 - k) + 1, 0, Math.PI * 2);
+      c.moveTo(x, y - s);
+      c.quadraticCurveTo(x, y, x + s, y);
+      c.quadraticCurveTo(x, y, x, y + s);
+      c.quadraticCurveTo(x, y, x - s, y);
+      c.quadraticCurveTo(x, y, x, y - s);
       c.fill();
     }
     if (side === fx.side) {
@@ -306,7 +326,18 @@ function drawCentreColumn(c, game, now) {
   text(c, 'STILL TO FIND', cx, PANEL_Y + 70, 15, DIM);
   const big = left === 0 ? '0' : String(left);
   text(c, big, cx, PANEL_Y + 124, 84, left <= 2 && game.mode === 'play' ? '#ff9e57' : GOLD);
-  text(c, left === 1 ? 'difference left' : 'differences left', cx, PANEL_Y + 170, 16, INK, 'center', 600);
+  text(c, left === 1 ? 'difference left' : 'differences left', cx, PANEL_Y + 168, 16, INK, 'center', 600);
+  // progress bar: found share of the set, gold on indigo
+  rr(c, cx - 48, PANEL_Y + 182, 96, 9, 4.5);
+  c.fillStyle = 'rgba(246,234,210,0.16)';
+  c.fill();
+  const doneFrac = set.diffs.length ? game.found.size / set.diffs.length : 0;
+  if (doneFrac > 0) {
+    rr(c, cx - 48, PANEL_Y + 182, Math.max(9, 96 * doneFrac), 9, 4.5);
+    c.fillStyle = GOLD;
+    c.fill();
+  }
+  text(c, `${game.found.size} of ${set.diffs.length} found`, cx, PANEL_Y + 202, 12.5, DIM, 'center', 700);
 
   // pips: one per difference, gold when ringed
   const total = set.diffs.length;
@@ -316,18 +347,18 @@ function drawCentreColumn(c, game, now) {
   set.diffs.forEach((diff, i) => {
     const col = i % cols;
     const row = Math.floor(i / cols);
-    const x = cx - 24 + col * 48;
-    const y = PANEL_Y + 204 + row * 31 - (rows - 4) * 6;
+    const x = cx - 23 + col * 46;
+    const y = PANEL_Y + 232 + row * 24 - Math.max(0, rows - 4) * 4;
     const found = game.found.has(diff.id);
     c.beginPath();
-    c.arc(x, y, 13, 0, Math.PI * 2);
+    c.arc(x, y, 11.5, 0, Math.PI * 2);
     c.fillStyle = found ? GOLD : 'rgba(246,234,210,0.13)';
     c.fill();
     c.strokeStyle = found ? '#4a3200' : 'rgba(246,234,210,0.4)';
     c.lineWidth = 2;
     c.stroke();
-    if (found) text(c, String(order.indexOf(diff.id) + 1), x, y + 1, 14, '#4a3200');
-    else text(c, '?', x, y + 1, 14, DIM);
+    if (found) text(c, String(order.indexOf(diff.id) + 1), x, y + 1, 12.5, '#4a3200');
+    else text(c, '?', x, y + 1, 12.5, DIM);
   });
 
   // the latest word from the market, wrapped in the column
@@ -343,7 +374,7 @@ function drawCentreColumn(c, game, now) {
     }
     if (line) lines.push(line);
     lines.slice(0, 4).forEach((ln, i) => {
-      text(c, ln, cx, PANEL_Y + PANEL_H - 104 + i * 19, 14.5, INK, 'center', 600);
+      text(c, ln, cx, PANEL_Y + PANEL_H - 86 + i * 19, 14.5, INK, 'center', 600);
     });
   }
 }
@@ -372,7 +403,7 @@ function drawLens(c, game, view) {
     lc.lineWidth = 5;
     lc.stroke();
   }
-  const R = 98;
+  const R = 78;
   const zoom = 2.1;
   c.save();
   c.shadowColor = 'rgba(0,0,0,0.6)';
@@ -489,7 +520,7 @@ function drawWinBanner(c, game) {
     : `${set.name.toUpperCase()} COMPLETE`;
   text(c, title, 44, 622, 30, '#fff3c4', 'left');
   const stars = '★'.repeat(result.stars) + '☆'.repeat(3 - result.stars);
-  text(c, `${stars}   GRADE ${result.grade}   ·   set score ${game.setScore.toLocaleString('en-US')}   ·   mistakes ${game.mistakes}   ·   hints ${game.hintsUsed}`, 44, 656, 19, INK, 'left', 700);
+  text(c, `${stars}   GRADE ${result.grade}   ·   set score ${game.setScore.toLocaleString('en-US')}${result.bonus ? ` (bonuses +${result.bonus})` : ''}   ·   mistakes ${game.mistakes}   ·   hints ${game.hintsUsed}`, 44, 656, 19, INK, 'left', 700);
   const prompt = game.mode === 'campaign' ? 'Enter — play again' : 'Enter / click — next set';
   text(c, prompt, 946, 640, 20, GOLD, 'right');
 }
@@ -515,7 +546,7 @@ function drawVeilCard(c, game, now) {
       'Click a difference in either picture to ring it in both.',
       'Wrong clicks crack the glass and cost 5 seconds.',
       'Hints glow around a neighbourhood, never the exact spot.',
-      'Six sets, 57 differences, one patient market cat.',
+      'Six sets, 63 differences, one patient market cat.',
     ];
     lines.forEach((ln, i) => text(c, ln, cx, cy - 34 + i * 27, 19, INK, 'center', 600));
     const pulse = 0.75 + 0.25 * Math.sin(now * 4);
