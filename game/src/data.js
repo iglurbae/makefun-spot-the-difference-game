@@ -27,6 +27,7 @@ export const SETS = [
     place: 'the mirrored market at first light',
     sky: ['#ffd9a0', '#ff9e7d'],
     accent: '#e4572e',
+    difficulty: 'Gentle',
     time: 150,
     diffs: [
       d('lantern-colour', 118, 128, 'the hanging lantern changed colour'),
@@ -44,6 +45,7 @@ export const SETS = [
     place: 'fishing boats under a striped lighthouse',
     sky: ['#bfe6f5', '#7fc4de'],
     accent: '#1d6f8e',
+    difficulty: 'Steady',
     time: 165,
     diffs: [
       d('lighthouse-band', 484, 158, 'a lighthouse band changed colour'),
@@ -62,6 +64,7 @@ export const SETS = [
     place: 'glass, leaves and one very patient snail',
     sky: ['#dff3d8', '#a8dba8'],
     accent: '#2e7d4f',
+    difficulty: 'Tricky',
     time: 180,
     diffs: [
       d('butterfly', 148, 138, 'the butterfly changed colour'),
@@ -81,6 +84,7 @@ export const SETS = [
     place: 'the last train under a station clock',
     sky: ['#2b2a55', '#171733'],
     accent: '#f2b544',
+    difficulty: 'Sharp',
     time: 195,
     diffs: [
       d('moon', 502, 72, 'the moon turned around'),
@@ -101,6 +105,7 @@ export const SETS = [
     place: 'lamplit houses and a well-dressed snowman',
     sky: ['#cfe4f7', '#8fb6dd'],
     accent: '#b83a48',
+    difficulty: 'Keen',
     time: 210,
     diffs: [
       d('chimney-smoke', 362, 118, 'a puff of chimney smoke is missing'),
@@ -122,6 +127,7 @@ export const SETS = [
     place: 'brass gears, star charts and a sleepy owl',
     sky: ['#241d4d', '#120e2e'],
     accent: '#d9a441',
+    difficulty: 'Expert',
     time: 225,
     diffs: [
       d('planet-ring', 196, 92, 'the ringed planet changed colour'),

@@ -14,7 +14,7 @@ Somewhere between dusk and dawn, the market learned to mirror itself. Every plac
 
 You are the keeper of the twin lanterns, and your job is to catch every quiet change before the light runs out.
 
-- **Six mirrored places, 57 differences.** Dawn Market (7), Harbor Morning (8), The Greenhouse (9), Night Station (10), Snow Village (11) and the Clockwork Observatory (12). Sets unlock in order and grow denser and subtler: recoloured objects, missing counts, changed numbers and clock hands, flipped moons, a telescope tilted a few degrees, an owl that opens its eyes.
+- **Six mirrored places, 57 differences.** Dawn Market (7, Gentle), Harbor Morning (8, Steady), The Greenhouse (9, Tricky), Night Station (10, Sharp), Snow Village (11, Keen) and the Clockwork Observatory (12, Expert) — the set strip shows each set's difficulty as it unlocks. Sets unlock in order and grow denser and subtler: recoloured objects, missing counts, changed numbers and clock hands, flipped moons, a telescope tilted a few degrees, an owl that opens its eyes. Every scene is layered — distant rooftops and mountains behind, textured walls and festoon lights in the middle, shoppers, sailors and waiting passengers in the foreground — so there is always somewhere for a change to hide.
 - **Click either picture.** A find rings the difference in *both* twins with a numbered gold marker, a sparkle burst and a chime that climbs a pentatonic ladder as your streak grows. The centre column always shows how many differences are still to find, with one pip per secret.
 - **Wrong clicks hurt.** They crack the glass, cost 5 seconds and break your streak. Clicking an already-ringed difference is free.
 - **The timer is always in frame.** A full-width bar drains from teal to amber to pulsing red, with a heartbeat tick under 30 seconds. Finishing early converts leftover time into score.
@@ -44,7 +44,7 @@ You are the keeper of the twin lanterns, and your job is to catch every quiet ch
 node serve.ts        # serves game/ on http://localhost:8080
 ```
 
-Or open `game/index.html` directly in a desktop browser. Screenshot staging modes freeze a representative hunt for the entry's screenshots: `?shot=cover|play|hint|win&seed=1`.
+Or open `game/index.html` directly in a desktop browser. Screenshot staging modes freeze a representative hunt for the entry's screenshots — every one mid-hunt, with differences ringed and more still to find: `?shot=cover|play|hint|station&seed=1`.
 
 To produce the make.fun hand-in locally:
 

@@ -29,7 +29,7 @@ const frozen = Boolean(shot);
 game.frozen = frozen;
 
 // ---- screenshot staging ---------------------------------------------------
-// ?shot=cover|play|hint|win&seed=1 freezes a representative hunt: the
+// ?shot=cover|play|hint|station&seed=1 freezes a representative hunt: the
 // clock never moves, markers are already ringed, and the frame shows
 // exactly what a player mid-hunt sees. Deterministic by construction —
 // the scenes are fixed paintings, the seed is accepted for symmetry
@@ -79,24 +79,27 @@ function stageShot(name) {
     game.messageUntil = 99;
     view.lensOn = true;
     view.mouse = { x: PANEL_RX + 452, y: PANEL_Y + 302 };
-  } else if (name === 'win') {
-    startSet(game, 5);
-    game.unlocked = 5;
-    find(SETS[5].diffs.map((diff) => diff.id));
-    game.score = 6120;
-    game.setScore = 2140;
-    game.streak = 12;
-    game.bestStreak = 12;
+  } else if (name === 'station') {
+    // Night Station mid-hunt: five ringed, five still hiding, the lens
+    // parked on an arched window and the timer into its amber stretch.
+    startSet(game, 3);
+    game.unlocked = 3;
+    find(['clock-hands', 'platform-sign', 'poster', 'train-stripe', 'suitcase']);
+    game.score = 4310;
+    game.setScore = 1080;
+    game.streak = 5;
+    game.bestStreak = 7;
     game.mistakes = 1;
-    game.hintsLeft = 3;
-    game.hintsUsed = 0;
-    game.timeLeft = 88;
-    game.results[5] = { stars: 3, grade: 'S', score: 2140 };
-    game.mode = 'setwin';
-    game.message = 'Clockwork Observatory complete — time bonus +440';
+    game.hintsLeft = 2;
+    game.hintsUsed = 1;
+    game.timeLeft = 64;
+    game.message = 'Found: the suitcase changed colour  (+200)';
     game.messageUntil = 99;
+    game.fx = [{ kind: 'found', x: 472, y: 414, side: 1, t: 1.55, label: '+200' }];
+    view.lensOn = true;
+    view.mouse = { x: PANEL_LX + 238, y: PANEL_Y + 252 };
   }
-  game.mode = name === 'win' ? 'setwin' : 'play';
+  game.mode = 'play';
 }
 
 if (shot) stageShot(shot);

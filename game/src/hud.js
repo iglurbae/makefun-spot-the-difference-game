@@ -441,11 +441,11 @@ function drawBottom(c, game, view) {
       const short = ['Dawn Market', 'Harbor', 'Greenhouse', 'Night Station', 'Snow Village', 'Observatory'][card.index];
       text(c, `${card.index + 1}. ${short}`, card.x + card.w / 2, card.y + 42, 16.5, locked ? DIM : INK);
       const sub = locked
-        ? 'locked'
+        ? `locked · ${set.difficulty}`
         : result
           ? `${'★'.repeat(result.stars)}${'☆'.repeat(3 - result.stars)}  grade ${result.grade}`
-          : `${set.diffs.length} differences`;
-      text(c, sub, card.x + card.w / 2, card.y + 66, 14, result ? GOLD : DIM, 'center', 600);
+          : `${set.diffs.length} diffs · ${set.difficulty}`;
+      text(c, sub, card.x + card.w / 2, card.y + 66, 13.5, result ? GOLD : DIM, 'center', 600);
     }
   }
 
